@@ -13,7 +13,7 @@ F004 is `ready`: the owner types `/freeze <dir>`, Claude's file edits outside it
 refused for the rest of the session, and changes made outside it by other routes are
 reported at turn end. This record fixes how. Product facts were checked against the
 official hooks, skills and permissions reference on 2026-11-27; what that check could
-not confirm is listed under *Unverified* and is what the first build step measures.
+not confirm was measured by the first build step; see *Canary results*.
 
 Reversibility: a two-way door. One hook script and two skills, removable by deleting
 them and their three settings registrations.
@@ -69,20 +69,29 @@ two skills, `/freeze` and `/unfreeze`. Bash, pure-bash JSON reading as in
 | Path resolution | `\` → `/`, `C:/` → `/c/`, then `realpath -m` against the project root; inside means equal to the dir or prefixed by `dir/` | Covers the three Windows forms, `..`, and symlinks; `-m` accepts files not yet created | Prefix match on the raw string: `app/web/../api` and `app/webapp` both pass wrongly |
 | Tools guarded | Matcher `Edit\|Write\|MultiEdit\|NotebookEdit`; `notebook_path` read when `file_path` is absent | Every built-in file writer; F004 open question 1, default taken | MCP file writers: unknown shapes; they surface in the turn-end report instead |
 | Bash writes | Not blocked; caught by the Stop report | F004 non-goal; shell-write parsing is unreliable | A Bash guard like `audit-verifier-guard.sh`: fail-closed allow-lists cost more than this feature is worth |
-| Turn-end report | Its own branch in this script, registered on Stop, printing `{"systemMessage": …}` on exit 0; reports only files changed since the freeze and outside the dir | Independent of `flush-guard.sh`, so either can be disabled alone; baseline stops pre-existing dirt being blamed on this session | A section inside `flush-guard.sh` (couples two features); exit 2 to make Claude say it (costs a model turn every time) |
+| Turn-end report | Its own branch in this script, registered on Stop, returning `decision: block` with the list as `reason` when there is one, silent while `stop_hook_active` (canary result 2); reports only files changed since the freeze and outside the dir | Independent of `flush-guard.sh`, so either can be disabled alone; baseline stops pre-existing dirt being blamed on this session | A section inside `flush-guard.sh` (couples two features); exit 2 to make Claude say it (costs a model turn every time) |
 | When to offer a freeze | A UserPromptSubmit branch: no freeze active, no offer yet this session, and the prompt names exactly one existing project directory → stdout context asking Claude to offer `/freeze <dir>` in one line, then mark the session as offered | Deterministic trigger at the moment a task is stated; costs no always-loaded bytes; Claude still judges, and the owner still types the command | A line in the charter or AGENTS.md (paid in every session, fires on judgement alone); an offer every prompt (nagging) |
 | Disable switch | `CCGG_FREEZE_GUARD=off` | Same pattern as `CCGG_FLUSH_GUARD` | — |
 
-## Unverified — measured by the first build step
+## Canary results — measured 2026-11-28
 
-1. UserPromptExpansion fires for a project skill typed as `/freeze app/web`, with
-   `command_name` `freeze` (or a prefixed form) and `command_args` `app/web`.
-   Fallback if not: parse `prompt` in UserPromptSubmit.
-2. A Stop hook's `systemMessage` on exit 0 is shown to the owner in the desktop app and
-   the CLI. Fallback if not: `decision: block` with the list as `reason`, once per list,
-   guarded by `stop_hook_active`.
-3. NotebookEdit's input carries `notebook_path`; MultiEdit carries `file_path`.
-4. No built-in `/freeze` or `/unfreeze` collides (memory: a colliding skill name drops).
+One live session in the desktop app, raw hook input logged for all four events.
+
+1. **Holds.** `/freeze app/web` fires UserPromptSubmit (raw `prompt`) and then
+   UserPromptExpansion with `expansion_type` `slash_command`, `command_name` `freeze`,
+   `command_args` `app/web`, `command_source` `projectSettings`. Measured on a command
+   file; a skill is expected to match, and the guard slice's live check confirms it.
+2. **Does not hold well enough.** The Stop `systemMessage` arrives, but the desktop app
+   folds it into a collapsed "Claude Code notice" row that shows no text until clicked,
+   and Claude never sees it. A report that is easy to miss fails its purpose. The
+   fallback is taken: when, and only when, there is something to report, Stop returns
+   `decision: block` with the list as `reason`, and does nothing while
+   `stop_hook_active` is true, so the cost is one short turn per reported list.
+3. **Holds.** NotebookEdit carries `notebook_path`. Write and Edit carry `file_path`.
+   Every path arrived absolute in Windows form (`C:\Users\...`), so the normalisation
+   step is required, not defensive. MultiEdit was not exercised; its matcher entry is
+   harmless if the tool does not exist.
+4. **Holds.** No built-in collided; the project's command ran.
 
 ## Risks
 

@@ -108,7 +108,8 @@ review, at a cost the owner does not notice.
   owner: `/architecture`, blocks: no — answered 2026-11-27: its own, in `freeze-guard.sh`
 - Do the four unverified hook behaviours hold (expansion fields, Stop `systemMessage`
   shown, notebook path field, no name collision)? — owner: build step 1 (canary),
-  blocks: no
+  blocks: no — answered 2026-11-28: three hold; the Stop notice is folded out of
+  sight, so the report uses the block-with-reason fallback (architecture record)
 
 ## Ideas and changes
 - 2026-11-27 — Borrowed from gstack's `/freeze`, `/unfreeze` and `/guard`; idea only,
