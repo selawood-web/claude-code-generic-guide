@@ -90,12 +90,16 @@ review, at a cost the owner does not notice.
 
 ## Open questions
 - Should the edit guard also refuse NotebookEdit and any MCP file-write tools present,
-  or Edit and Write only? — owner: repository owner, blocks: no (default: every
-  built-in file-writing tool; MCP tools listed in the turn-end report instead)
-- Where does the session's freeze state live — a file keyed by session id under a
-  git-ignored folder, or the environment? — owner: `/architecture`, blocks: no
+  or Edit and Write only? — owner: repository owner, blocks: no — answered 2026-11-27:
+  every built-in file writer; MCP writers surface in the turn-end report
+  ([architecture](../decisions/2026-11-27-f004-freeze-architecture.md))
+- Where does the session's freeze state live? — owner: `/architecture`, blocks: no —
+  answered 2026-11-27: a file keyed by session id beside the other guards' state
 - Is the turn-end report a Stop hook of its own or a section of `flush-guard.sh`? —
-  owner: `/architecture`, blocks: no
+  owner: `/architecture`, blocks: no — answered 2026-11-27: its own, in `freeze-guard.sh`
+- Do the four unverified hook behaviours hold (expansion fields, Stop `systemMessage`
+  shown, notebook path field, no name collision)? — owner: build step 1 (canary),
+  blocks: no
 
 ## Ideas and changes
 - 2026-11-27 — Borrowed from gstack's `/freeze`, `/unfreeze` and `/guard`; idea only,
@@ -105,3 +109,6 @@ review, at a cost the owner does not notice.
   (`rm -rf`, force-push, `DROP TABLE`) — [open]
 - 2026-11-27 — Freeze to a list of directories rather than one — [deferred] until one
   directory has been used in a real project and found short
+- 2026-11-27 — Only an owner-typed `/freeze` sets or lifts the freeze; Claude cannot,
+  because the hook acts on command expansion, which the Skill tool does not trigger —
+  [in] [architecture]
