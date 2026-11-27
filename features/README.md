@@ -27,3 +27,4 @@ skills get their own `features/` folder created by `/feature` on first use.
 | [F001](F001-feature-definition-tool.md) | Feature definition tool | building | repository owner | unscheduled |
 | [F002](F002-audit-skill.md) | Audit skill | building | repository owner | unscheduled |
 | [F003](F003-gbb.md) | GBB — vision-to-product design gap | building | repository owner | unscheduled |
+| [F004](F004-directory-freeze.md) | Directory freeze — edits held to one folder | ready | repository owner | unscheduled |
