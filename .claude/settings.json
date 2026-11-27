@@ -9,6 +9,15 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/audit-verifier-guard.sh --only-agent audit-verifier"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -40,6 +49,14 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/context-guard.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
+          }
+        ]
       }
     ],
     "UserPromptExpansion": [
@@ -58,6 +75,14 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/skill-usage.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -66,6 +91,14 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/flush-guard.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
           }
         ]
       }

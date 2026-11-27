@@ -210,6 +210,7 @@ SH_SCRIPTS = frozenset((
     ".claude/hooks/audit-verifier-guard.sh",
     ".claude/hooks/context-guard.sh",
     ".claude/hooks/flush-guard.sh",
+    ".claude/hooks/freeze-canary.sh",
     ".claude/hooks/pre-compact.sh",
     ".claude/hooks/session-end.sh",
     ".claude/hooks/session-start.sh",
