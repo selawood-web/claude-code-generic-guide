@@ -70,6 +70,7 @@ two skills, `/freeze` and `/unfreeze`. Bash, pure-bash JSON reading as in
 | Tools guarded | Matcher `Edit\|Write\|MultiEdit\|NotebookEdit`; `notebook_path` read when `file_path` is absent | Every built-in file writer; F004 open question 1, default taken | MCP file writers: unknown shapes; they surface in the turn-end report instead |
 | Bash writes | Not blocked; caught by the Stop report | F004 non-goal; shell-write parsing is unreliable | A Bash guard like `audit-verifier-guard.sh`: fail-closed allow-lists cost more than this feature is worth |
 | Turn-end report | Its own branch in this script, registered on Stop, printing `{"systemMessage": …}` on exit 0; reports only files changed since the freeze and outside the dir | Independent of `flush-guard.sh`, so either can be disabled alone; baseline stops pre-existing dirt being blamed on this session | A section inside `flush-guard.sh` (couples two features); exit 2 to make Claude say it (costs a model turn every time) |
+| When to offer a freeze | A UserPromptSubmit branch: no freeze active, no offer yet this session, and the prompt names exactly one existing project directory → stdout context asking Claude to offer `/freeze <dir>` in one line, then mark the session as offered | Deterministic trigger at the moment a task is stated; costs no always-loaded bytes; Claude still judges, and the owner still types the command | A line in the charter or AGENTS.md (paid in every session, fires on judgement alone); an offer every prompt (nagging) |
 | Disable switch | `CCGG_FREEZE_GUARD=off` | Same pattern as `CCGG_FLUSH_GUARD` | — |
 
 ## Unverified — measured by the first build step
@@ -101,6 +102,8 @@ two skills, `/freeze` and `/unfreeze`. Bash, pure-bash JSON reading as in
    skills, registrations, `tools/test_freeze_guard.py`, catalogue rows in `AGENTS.md`.
    Verified installed in one wired project through `update.sh`, with a live refused edit.
 3. **Report slice** — the Stop branch and its tests.
+4. **Offer slice** — the UserPromptSubmit offer branch and its tests (added 2026-11-27
+   at the owner's request).
 
 ## Revisit trigger
 

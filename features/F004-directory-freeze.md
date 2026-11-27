@@ -42,6 +42,8 @@ review, at a cost the owner does not notice.
 - The owner can ask what is frozen and get the directory, or "nothing"
 - Claude gets a refusal naming the frozen directory and the path it tried, so it can
   re-plan rather than retry
+- The owner is offered `/freeze` with the folder filled in, in one line, when a request
+  names exactly one folder of the project and nothing is frozen — at most once per session
 - The owner sees, at turn end, a list of files changed outside the frozen directory by
   routes the edit guard cannot see — Bash redirects, `sed -i`, generated files
 
@@ -66,6 +68,13 @@ review, at a cost the owner does not notice.
   then session B is unfrozen
 - Given `/freeze app/web` and a Bash command that writes `app/api/c.ts`, when the turn
   ends, then the owner sees `app/api/c.ts` listed as changed outside the freeze
+- Given no freeze and a prompt naming one existing project folder (`fix the form in
+  app/web`), when Claude replies, then its reply offers `/freeze app/web` in one line
+  and starts the work without waiting
+- Given that offer was already made in this session, when another one-folder prompt
+  arrives, then no second offer appears
+- Given a prompt naming two folders, or none, or a freeze already active, when Claude
+  replies, then no offer appears
 - Given `/unfreeze`, when Claude edits `app/api/b.ts`, then the edit lands
 - Given `/freeze no/such/dir`, when it runs, then it refuses with the reason and nothing
   is frozen
@@ -112,3 +121,6 @@ review, at a cost the owner does not notice.
 - 2026-11-27 — Only an owner-typed `/freeze` sets or lifts the freeze; Claude cannot,
   because the hook acts on command expansion, which the Skill tool does not trigger —
   [in] [architecture]
+- 2026-11-27 — Claude suggests `/freeze` at the start of a task that clearly
+  belongs to one folder; the owner still types it — [in] owner asked for it; once per
+  session, a hint to Claude rather than a rule, so a wrong guess costs one line
