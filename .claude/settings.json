@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-guard.sh"
           }
         ]
       }
@@ -49,14 +49,6 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/context-guard.sh"
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
-          }
-        ]
       }
     ],
     "UserPromptExpansion": [
@@ -77,10 +69,11 @@
         ]
       },
       {
+        "matcher": "freeze|unfreeze",
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-guard.sh"
           }
         ]
       }
@@ -91,14 +84,6 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/flush-guard.sh"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/freeze-canary.sh"
           }
         ]
       }

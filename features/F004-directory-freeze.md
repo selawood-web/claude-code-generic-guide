@@ -1,7 +1,7 @@
 ---
 id: F004
 title: Directory freeze — edits held to one folder
-status: ready
+status: building
 owner: repository owner
 target: unscheduled
 ---
@@ -125,3 +125,8 @@ review, at a cost the owner does not notice.
 - 2026-11-27 — Claude suggests `/freeze` at the start of a task that clearly
   belongs to one folder; the owner still types it — [in] owner asked for it; once per
   session, a hint to Claude rather than a rule, so a wrong guess costs one line
+- 2026-11-28 — Guard slice built: `freeze-guard.sh`, `/freeze` (bare `/freeze` reports
+  the state), `/unfreeze`, 23 tests in `tools/test_freeze_guard.py`; 88 ms per guarded
+  edit on Windows Git Bash, of which 80 ms is starting bash — [in]
+- 2026-11-28 — A bad directory (missing, a file, outside the project, the project
+  root) is refused before the command expands, so nothing half-freezes — [in]

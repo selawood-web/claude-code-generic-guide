@@ -35,7 +35,7 @@ start from than this one had.
 
 ```mermaid
 flowchart LR
-    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>29 skills, quality gate</i>"]
+    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>31 skills, quality gate</i>"]
     B --> C["Save knowledge<br/><i>learn · flush</i>"]
     C --> D["Session ends<br/><i>hook leaves a marker</i>"]
     D -. "the next session starts<br/>already knowing what this one learned" .-> A
@@ -90,7 +90,7 @@ through a pull request that the owner merges**. The AI proposes; the human decid
 
 ---
 
-## The workers: 29 skills
+## The workers: 31 skills
 
 A skill is a written procedure the AI follows instead of improvising — like a
 checklist an experienced engineer would use. Each triggers when you type its command
@@ -118,6 +118,8 @@ one line of explanation.
 | `/testing` | Tests that catch real bugs | Picks the right test type; covers happy path, edge cases, and the failure path |
 | `/debug` | Find the root cause, not the symptom | Reproduce → hypothesis → one change at a time → regression test that fails before the fix |
 | `/refactor` | Improve code without changing behavior | Tests first as a safety net, then small verified steps |
+| `/freeze` | Keep one task inside one folder | The owner names a directory; for the rest of the session the freeze guard refuses file edits outside it, and `/freeze` alone reports what is frozen |
+| `/unfreeze` | Lift the freeze | Makes the whole project editable again; a new session always starts unfrozen |
 
 ### Ship — getting work reviewed and released
 
@@ -155,7 +157,7 @@ one line of explanation.
 
 ---
 
-## The automation: six hooks that run by themselves
+## The automation: seven hooks that run by themselves
 
 A hook is a small script the system runs automatically at fixed moments — no one
 has to remember anything.
@@ -168,8 +170,9 @@ has to remember anything.
 | **Context guard** | Every prompt, and every typed command | Stops a heavy command (`/ccgg-audit`, `/gbb`, `/product-brief`, `/dream`) once when the session is already over 100k tokens and names the cheaper path — `/flush`, `/clear`, run it again; past 300k it warns once per 100k. Typing the command again runs it anyway |
 | **Flush guard** | Each time a reply ends | Whenever the session has grown ~150k tokens since it was last saved (or since it last asked), sends the reply back to run `/flush` first — so a long session saves itself instead of waiting for someone to remember |
 | **Skill usage** | Each time a skill runs, typed or called by the AI | Appends the skill's name to a local log; `/flush` copies the tally into the session log, and `/efficiency` uses it to name skills that never run. Prints nothing |
+| **Freeze guard** | When the owner types `/freeze` or `/unfreeze`, and before every file edit | Records or lifts a one-directory freeze for this session only, then refuses Edit, Write and NotebookEdit calls outside that directory before the file changes. Silent and fork-free while nothing is frozen. Not a security boundary: Bash is not guarded |
 
-A seventh hook script, the audit verifier's guard, is not registered here: it is scoped to
+An eighth hook script, the audit verifier's guard, is not registered here: it is scoped to
 one subagent by its own definition and refuses write-shaped commands only while that
 agent runs.
 
@@ -222,8 +225,8 @@ twice by a human becomes a check run forever by the machine**.
 |------|----------------|
 | **You (the owner)** | Decide. Every change reaches the main branch only through a pull request you merge. Judgment calls — what to delete, what to rewrite — are always yours |
 | **The AI** | Works by the charter: thinks before acting, verifies before claiming, asks all its questions at once as coded pick-lists, explains in plain-words cards, escalates instead of proceeding on anything destructive |
-| **The 29 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
-| **The 6 hooks** | Run automatically at session start, before compaction, at session end, on every prompt (the context guard), as each reply ends (the flush guard), and whenever a skill runs (the usage log) — the part of the system that needs no one to remember it |
+| **The 31 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
+| **The 7 hooks** | Run automatically at session start, before compaction, at session end, on every prompt (the context guard), as each reply ends (the flush guard), whenever a skill runs (the usage log), and before every file edit while a folder is frozen (the freeze guard) — the part of the system that needs no one to remember it |
 | **The validator + CI** | Check every proposed change against every check in `tools/validate.py` and block anything broken from reaching the main branch |
 | **The knowledge base** | The permanent lessons — including the lessons learned while building this very system |
 

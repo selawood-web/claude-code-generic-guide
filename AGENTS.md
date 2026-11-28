@@ -107,6 +107,7 @@ listed below — the three questions and the verdict live there, with the proced
 | `/eli10` | Plain-words explanation or instructions, one ELI10 card at a time |
 | `/feature` | Feature idea into a checked, tracked definition |
 | `/flush` | Structured session summary written to the memory log |
+| `/freeze` | Hold this session's edits inside one directory, or report the freeze |
 | `/gbb` | "Vision-to-product design gap: research, stranger walk, design council, GBB ladder" |
 | `/git-steward` | Name a new project, create its GitHub repo, own the git lifecycle automatically |
 | `/learn` | Explicit knowledge capture to memory |
@@ -120,6 +121,7 @@ listed below — the three questions and the verdict live there, with the proced
 | `/skillify` | Capture a completed workflow as a new skill |
 | `/standup` | Session summary / daily report |
 | `/testing` | Test suite generation (unit/integration/E2E) |
+| `/unfreeze` | Lift this session's directory freeze |
 | `/wire` | "Roll CCGG into another repo: install, live-sync config, validated PR" |
 <!-- ccgg:skills:end -->
 

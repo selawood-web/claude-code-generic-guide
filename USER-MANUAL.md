@@ -34,7 +34,7 @@ What you get:
 | Component | What it does |
 |-----------|-------------|
 | `AGENTS.md` | Tells the AI how to behave: professional, concise, self-critical |
-| 29 Skill workflows | Step-by-step procedures for every common dev task |
+| 31 Skill workflows | Step-by-step procedures for every common dev task |
 | Memory system | Knowledge that persists and grows across every session |
 | Session protocol | A ritual that turns sessions into compounding knowledge |
 | Knowledge base | Pre-seeded engineering wisdom (patterns, principles, pitfalls) |
@@ -115,7 +115,7 @@ cp -r /path/to/this-repo/.claude/ /path/to/your-project/.claude/
 ```
 
 This installs:
-- All 29 skill workflows
+- All 31 skill workflows
 - `settings.json`, which registers the session lifecycle hooks
 - The hook scripts themselves (they reference only `$HOME`, so they are portable)
 
@@ -160,7 +160,7 @@ Start a new AI session in your project directory and ask:
 what skills are available?
 ```
 
-You should see the 29 installed skills listed (typing `/` also filters through everything invocable). Then:
+You should see the 31 installed skills listed (typing `/` also filters through everything invocable). Then:
 
 ```
 what do you remember?
@@ -816,6 +816,42 @@ why 2
 ```
 
 **Note:** The card format and the reply codes (`ok`, `1A 2C`, `no 2`, `why 2`, `more`) are the fast-reply system in `.claude/references/dialogue.md`; every reply follows it, the skill just applies it on request.
+
+---
+
+### `/freeze` — Hold Edits to One Folder
+
+**Use when:** A task belongs in one directory and you want edits anywhere else stopped before they land, not found at diff review.
+
+**What it does:**
+1. Checks the directory exists inside the project (not the whole project, not outside it) — a bad one is refused and nothing is frozen
+2. Freezes this session only: a second session in the same checkout starts unfrozen
+3. Refuses every Edit, Write and NotebookEdit outside the directory, naming the directory and the path, so Claude re-plans instead of retrying
+4. With no directory, reports what is frozen, or "nothing"
+
+**Examples:**
+```
+/freeze app/web
+/freeze
+```
+
+**Note:** Only you can freeze or unfreeze — Claude cannot invoke either command. It is a scope guard, not a security boundary: Bash can still write anywhere. `CCGG_FREEZE_GUARD=off` disables the guard. Definition: `features/F004-directory-freeze.md`.
+
+---
+
+### `/unfreeze` — Lift the Freeze
+
+**Use when:** The task now needs files outside the frozen directory.
+
+**What it does:** Removes this session's freeze and says which directory it was; with nothing frozen, says so and changes nothing.
+
+**Examples:**
+```
+/unfreeze
+```
+
+---
+
 ## 7. Memory System
 
 Memory is the most powerful feature of this infrastructure. It is what makes sessions accumulate knowledge instead of resetting.
