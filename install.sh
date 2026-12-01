@@ -164,17 +164,32 @@ done
 copy_file .github/workflows/audit.yml
 
 # CI workflow, adapted to the target's default branch
-if [ -e "$TARGET/.github/workflows/validate.yml" ]; then
+# An empty file there is not the project's workflow: it is what an aborted earlier
+# run left behind (the redirect creates the file before sed runs), and skipping it
+# would leave the project with no CI at all — seen wiring skp-works, 2026-12-01.
+if [ -s "$TARGET/.github/workflows/validate.yml" ]; then
   note_skipped ".github/workflows/validate.yml"
 else
+  # The branch the workflow guards. origin/HEAD is unset in any repo created with
+  # `gh repo create --source` and never fetched, and /wire runs from its working
+  # branch — so the current branch is the last resort, after a local main/master.
   DEFAULT_BRANCH="$(git -C "$TARGET" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
+  if [ -z "$DEFAULT_BRANCH" ]; then
+    for b in main master; do
+      if git -C "$TARGET" show-ref --verify --quiet "refs/heads/$b"; then DEFAULT_BRANCH="$b"; break; fi
+    done
+  fi
   if [ -z "$DEFAULT_BRANCH" ]; then
     DEFAULT_BRANCH="$(git -C "$TARGET" branch --show-current 2>/dev/null || true)"
   fi
   DEFAULT_BRANCH="${DEFAULT_BRANCH:-main}"
+  # A branch name may hold / and &, both special in a sed replacement.
+  branch_sed="$(printf '%s' "$DEFAULT_BRANCH" | sed 's/[\/&]/\\&/g')"
   mkdir -p "$TARGET/.github/workflows"
-  sed "s/branches: \[master\]/branches: [$DEFAULT_BRANCH]/" \
-    "$SRC/.github/workflows/validate.yml" > "$TARGET/.github/workflows/validate.yml"
+  # Written aside and moved in, so a failure never leaves a half-written workflow.
+  sed "s/branches: \[master\]/branches: [$branch_sed]/" \
+    "$SRC/.github/workflows/validate.yml" > "$TARGET/.github/workflows/validate.yml.tmp"
+  mv "$TARGET/.github/workflows/validate.yml.tmp" "$TARGET/.github/workflows/validate.yml"
   INSTALLED+=(".github/workflows/validate.yml")
   note_copied ".github/workflows/validate.yml (CI on branch '$DEFAULT_BRANCH')"
 fi
