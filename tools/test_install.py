@@ -781,6 +781,57 @@ class ShippedSuiteWithOwnProbeListsTests(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr[-3000:])
 
 
+class CiWorkflowBranchTests(unittest.TestCase):
+    """Wiring skp-works (2026-12-01): no origin/HEAD, so the CI branch fell back to the
+    working branch `claude/ccgg-wire`; its `/` broke the sed, the run aborted, and the
+    empty validate.yml it left was skipped on every rerun — a project with no CI."""
+
+    def _repo(self, tmp, *branches):
+        target = os.path.join(tmp, "project")
+        os.makedirs(target)
+        env = _git_env(tmp)
+        _git(target, env, "init", "-q", "-b", branches[0])
+        _git(target, env, "commit", "-q", "--allow-empty", "-m", "init")
+        for b in branches[1:]:
+            _git(target, env, "checkout", "-q", "-b", b)
+        return target, env
+
+    def _workflow(self, target):
+        with open(os.path.join(target, ".github", "workflows", "validate.yml"), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_a_wire_branch_without_origin_head_guards_the_local_main(self):
+        with tempfile.TemporaryDirectory(prefix="ccgg-ci-") as tmp:
+            target, env = self._repo(tmp, "main", "claude/ccgg-wire")
+            _install(target, env)
+            self.assertIn("branches: [main]", self._workflow(target))
+            self.assertEqual(set(_hook_modes(target, env).values()), {"100755"})
+
+    def test_a_slash_and_ampersand_in_the_only_branch_survive_the_substitution(self):
+        with tempfile.TemporaryDirectory(prefix="ccgg-ci-") as tmp:
+            target, env = self._repo(tmp, "feat/a&b")
+            _install(target, env)
+            self.assertIn("branches: [feat/a&b]", self._workflow(target))
+            self.assertFalse(os.path.exists(os.path.join(target, ".github", "workflows", "validate.yml.tmp")))
+
+    def test_an_empty_workflow_left_by_an_aborted_run_is_replaced(self):
+        with tempfile.TemporaryDirectory(prefix="ccgg-ci-") as tmp:
+            target, env = self._repo(tmp, "main")
+            os.makedirs(os.path.join(target, ".github", "workflows"))
+            open(os.path.join(target, ".github", "workflows", "validate.yml"), "w").close()
+            _install(target, env)
+            self.assertIn("tools/validate.py", self._workflow(target))
+
+    def test_a_projects_own_workflow_is_left_alone(self):
+        with tempfile.TemporaryDirectory(prefix="ccgg-ci-") as tmp:
+            target, env = self._repo(tmp, "main")
+            os.makedirs(os.path.join(target, ".github", "workflows"))
+            with open(os.path.join(target, ".github", "workflows", "validate.yml"), "w", encoding="utf-8") as fh:
+                fh.write("name: theirs\n")
+            _install(target, env)
+            self.assertEqual(self._workflow(target), "name: theirs\n")
+
+
 if __name__ == "__main__":
     unittest.main()
 
