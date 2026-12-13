@@ -122,6 +122,7 @@ listed below — the three questions and the verdict live there, with the proced
 | `/skillify` | Capture a completed workflow as a new skill |
 | `/standup` | Session summary / daily report |
 | `/testing` | Test suite generation (unit/integration/E2E) |
+| `/unslop` | Strip AI writing patterns from prose, keeping every fact |
 | `/wire` | "Roll CCGG into another repo: install, live-sync config, validated PR" |
 <!-- ccgg:skills:end -->
 

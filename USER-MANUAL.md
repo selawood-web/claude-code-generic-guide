@@ -34,7 +34,7 @@ What you get:
 | Component | What it does |
 |-----------|-------------|
 | `AGENTS.md` | Tells the AI how to behave: professional, concise, self-critical |
-| 30 Skill workflows | Step-by-step procedures for every common dev task |
+| 31 Skill workflows | Step-by-step procedures for every common dev task |
 | Memory system | Knowledge that persists and grows across every session |
 | Session protocol | A ritual that turns sessions into compounding knowledge |
 | Knowledge base | Pre-seeded engineering wisdom (patterns, principles, pitfalls) |
@@ -115,7 +115,7 @@ cp -r /path/to/this-repo/.claude/ /path/to/your-project/.claude/
 ```
 
 This installs:
-- All 30 skill workflows
+- All 31 skill workflows
 - `settings.json`, which registers the session lifecycle hooks
 - The hook scripts themselves (they reference only `$HOME`, so they are portable)
 
@@ -160,7 +160,7 @@ Start a new AI session in your project directory and ask:
 what skills are available?
 ```
 
-You should see the 30 installed skills listed (typing `/` also filters through everything invocable). Then:
+You should see the 31 installed skills listed (typing `/` also filters through everything invocable). Then:
 
 ```
 what do you remember?
@@ -841,6 +841,26 @@ why 2
 ```
 
 **Note:** The card format and the reply codes (`ok`, `1A 2C`, `no 2`, `why 2`, `more`) are the fast-reply system in `.claude/references/dialogue.md`; every reply follows it, the skill just applies it on request.
+
+### `/unslop` — Human Prose, Same Facts
+
+**Use when:** A document, README, or reply reads like it was machine-written — filler openings, stacked hedges, "delve" and "leverage", bullets where one sentence would do.
+
+**What it does:**
+1. Takes a file, the last reply (the default), or text you paste
+2. Fences off everything that is not prose — code, commands, paths, links, quotes, numbers — and never changes it
+3. Cuts the patterns in its table, then rephrases only what cutting could not fix
+4. Checks every fact of the original against the rewrite and puts back anything lost
+5. Edits a file in place and shows a few before/after pairs; for a reply or pasted text, hands back the clean version
+
+**Examples:**
+```
+/unslop
+/unslop README.md
+/unslop <paste a paragraph>
+```
+
+**Note:** It runs only when you type it — the model never rewrites your words unasked. Text that is already plain comes back with "nothing to cut".
 ## 7. Memory System
 
 Memory is the most powerful feature of this infrastructure. It is what makes sessions accumulate knowledge instead of resetting.
@@ -1186,6 +1206,7 @@ Details for each command are in [section 6](#6-skills-reference).
 | `/refactor <target>` | Cleaning up structure without changing behavior | medium |
 | `/momentum <task>` | A task will take several turns and must not stall | low overhead |
 | `/eli10 [item]` | A reply, a list, or your steps need plain words, one at a time | low overhead |
+| `/unslop [file]` | A doc or reply reads like AI wrote it | low |
 
 **Review** — scope every review to what changed; a whole-repo pass is the expensive exception
 

@@ -35,7 +35,7 @@ start from than this one had.
 
 ```mermaid
 flowchart LR
-    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>30 skills, quality gate</i>"]
+    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>31 skills, quality gate</i>"]
     B --> C["Save knowledge<br/><i>learn · flush</i>"]
     C --> D["Session ends<br/><i>hook leaves a marker</i>"]
     D -. "the next session starts<br/>already knowing what this one learned" .-> A
@@ -96,7 +96,7 @@ through a pull request that the owner merges**. The AI proposes; the human decid
 
 ---
 
-## The workers: 30 skills
+## The workers: 31 skills
 
 A skill is a written procedure the AI follows instead of improvising — like a
 checklist an experienced engineer would use. Each triggers when you type its command
@@ -149,6 +149,7 @@ one line of explanation.
 | `/dream` | Turn piled-up logs into organized knowledge | Merges, removes duplicates, flags contradictions — never deletes sources, only archives them |
 | `/momentum` | Never stall halfway | Every reply names the next step, work continues until the whole task is done, and a blocker arrives as one precise, answerable request |
 | `/eli10` | Understand it on the first read | Re-explains the last reply, a list, or a set of steps as plain-words cards, one by one, each with what to do and how to tell it worked |
+| `/unslop` | Text that reads like a person wrote it | Strips filler, hedges, inflated words and formula structure from prose — a file, the last reply, or pasted text — checks every fact survived, and never touches code |
 | `/standup` | A clear progress report | Done / in progress / next / notes — specific and verifiable, never "worked on X" |
 
 ### Evolve — the system improving itself
@@ -231,7 +232,7 @@ twice by a human becomes a check run forever by the machine**.
 |------|----------------|
 | **You (the owner)** | Decide. Every change reaches the main branch only through a pull request you merge. Judgment calls — what to delete, what to rewrite — are always yours |
 | **The AI** | Works by the charter: thinks before acting, verifies before claiming, asks all its questions at once as coded pick-lists, explains in plain-words cards, escalates instead of proceeding on anything destructive |
-| **The 30 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
+| **The 31 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
 | **The 6 hooks** | Run automatically at session start, before compaction, at session end, on every prompt (the context guard), as each reply ends (the flush guard), and whenever a skill runs (the usage log) — the part of the system that needs no one to remember it |
 | **The validator + CI** | Check every proposed change against every check in `tools/validate.py` and block anything broken from reaching the main branch |
 | **The knowledge base** | The permanent lessons — including the lessons learned while building this very system |
