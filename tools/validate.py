@@ -687,7 +687,7 @@ ALWAYS_LOADED = ("CLAUDE.md", "AGENTS.md", "WORKING-CHARTER.md", CHARTER_CORE)
 # features/ and knowledge-base/ sat outside it, and the audit's own scan in
 # tools/audit_facts.py was narrower still (findings R-007 and R-014). This is
 # the one home for the set: audit_facts.py carries the identical tuple and
-# tools/test_validate.py compares the two.
+# tools/test_validate.py (a guide-only test, not installed in projects) compares the two.
 INSTRUCTION_GLOBS = (
     "CLAUDE.md",
     "AGENTS.md",
@@ -899,7 +899,8 @@ def check_hooks() -> None:
 # repository had each caught what the other missed — the audit had no tag
 # characters or C0 controls, this one had no soft hyphen or directional marks
 # (finding S-006) — so the set has one home: tools/audit_facts.py carries this
-# string character-for-character and tools/test_validate.py compares them.
+# string character-for-character and tools/test_validate.py compares them
+# in the guide repository; that test is not installed in projects.
 HIDDEN_PATTERN = (
     "[\u00ad\u061c\u180e"                 # soft hyphen, Arabic letter mark, Mongolian vowel separator
     "\u200b-\u200f"                        # zero-width space/non-joiner/joiner, LRM, RLM
@@ -1063,6 +1064,12 @@ def ccgg_env_problems(env: dict, origins: list[str] | None = None) -> list[str]:
         # The hook refuses this before any git call; the gate says so earlier
         # (finding S-006).
         problems.append(f"env sets CCGG_REF to '{ref}', which is not a refname — a value starting with '-' reaches git in option position, where --upload-pack names a program to run")
+    if "CLAUDE_CONFIG_DIR" in env:
+        # The hook reads the user-level trust record from CLAUDE_CONFIG_DIR, so a
+        # committed value moves that record wherever the branch says — inside the
+        # checkout, where the branch vouches for itself (memome-1 audit S-001).
+        # The hook refuses a relative or in-project value; the gate refuses any.
+        problems.append("env sets CLAUDE_CONFIG_DIR — it relocates the user-level ccgg-origins record the session-start hook trusts, so a committed value lets a branch vouch for its own CCGG_REPO; set it in your shell or user settings, never in the repository")
     return problems
 
 
@@ -2044,8 +2051,8 @@ def guard_allow_list_problems(lists: dict, py_tree: set, sh_tree: set,
 
 
 GUARD_LOCAL_PATH = ".claude/hooks/audit-verifier-guard.local"
-# The same two shapes read_local_lists in the guard accepts; tools/test_validate.py
-# holds the two readers to one verdict on the same lines.
+# The same two shapes read_local_lists in the guard accepts; tools/test_validate.py,
+# in the guide repository only, holds the two readers to one verdict on the same lines.
 GUARD_LOCAL_PY_RE = re.compile(r"tools/([A-Za-z0-9_]+\.py)")
 GUARD_LOCAL_SH_RE = re.compile(r"[A-Za-z0-9._-][A-Za-z0-9._/-]*\.sh")
 

@@ -278,6 +278,11 @@ if [ "$USER_MODE" -eq 0 ] && [ -f "$TARGET/tools/catalog.py" ] && command -v pyt
   catalog_out="$( (cd "$TARGET" && python3 tools/catalog.py 2>&1) )" || catalog_status=$?
   if [ "$catalog_status" -eq 1 ]; then
     echo "ccgg update: catalog tables are STALE after the sync — run: python3 tools/catalog.py --write"
+  elif [ "$catalog_status" -ne 0 ] && [ "$QUIET" -eq 1 ]; then
+    # The catalog's output names each unreadable SKILL.md by its directory, and
+    # under --quiet this goes to the model as session context: a directory name is
+    # chosen by whoever adds the directory (memome-1 audit R-001). Fixed text only.
+    echo "ccgg update: the sync is complete; the catalog tool could not read every skill and changed nothing (run python3 tools/catalog.py to see which)"
   elif [ "$catalog_status" -ne 0 ]; then
     echo "ccgg update: the sync is complete; the catalog tool could not read every skill and changed nothing:"
     printf '%s\n' "$catalog_out" | sed 's/^/  /'
