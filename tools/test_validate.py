@@ -473,6 +473,16 @@ class CcggEnvTests(unittest.TestCase):
                "CCGG_REF": "0" * 40}
         self.assertEqual(validate.ccgg_env_problems(env, origins=self.GOOD_ORIGINS), [])
 
+    def test_a_committed_config_dir_is_refused(self):
+        """memome-1 audit S-001: CLAUDE_CONFIG_DIR moves the trust record into the tree."""
+        for value in (".claude", "/home/u/.claude"):
+            with self.subTest(value=value):
+                env = {"CCGG_HOME": "~/.claude/ccgg-guide", "CCGG_REPO": "https://example.org/g.git",
+                       "CCGG_REF": "0" * 40, "CLAUDE_CONFIG_DIR": value}
+                problems = validate.ccgg_env_problems(env, origins=self.GOOD_ORIGINS)
+                self.assertEqual(len(problems), 1)
+                self.assertIn("CLAUDE_CONFIG_DIR", problems[0])
+
     def test_repo_without_ref(self):
         problems = validate.ccgg_env_problems({"CCGG_HOME": "~/g", "CCGG_REPO": "https://example.org/g.git"},
                                               origins=self.GOOD_ORIGINS)

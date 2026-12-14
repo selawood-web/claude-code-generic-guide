@@ -147,6 +147,50 @@ class PinFollowingTests(unittest.TestCase):
         self.assertEqual(self.head(), self.commits[0])
         self.assertIsNone(self.ran())
 
+    def test_a_pin_off_the_default_branch_is_refused_and_nothing_runs(self):
+        """memome-1 audit R-002/S-002: a commit origin serves is not a reviewed commit.
+        A pull request changing only CCGG_REF chose which update.sh ran."""
+        branch = self.git(self.origin, "symbolic-ref", "--short", "HEAD").strip()
+        self.git(self.origin, "checkout", "-q", "-b", "unmerged")
+        with open(os.path.join(self.origin, "update.sh"), "w", newline="\n") as fh:
+            fh.write('#!/usr/bin/env bash\necho "unmerged ran" > "$2/ran.txt"\n')
+        self.git(self.origin, "commit", "-q", "-am", "unmerged")
+        unmerged = self.git(self.origin, "rev-parse", "HEAD").strip()
+        self.git(self.origin, "checkout", "-q", branch)
+        for first in (True, False):
+            with self.subTest(first_clone=first):
+                if not first:
+                    self.run_hook(self.commits[0])
+                    os.remove(os.path.join(self.project, "ran.txt"))
+                proc = self.run_hook(unmerged)
+                self.assertIn("must be a commit on the guide's default branch", proc.stdout)
+                self.assertIsNone(self.ran())
+                if os.path.exists(self.clone):
+                    rmtree_writable(self.clone)
+
+    def test_a_shallow_clone_is_deepened_and_still_follows_a_pin(self):
+        """Clones made before the ancestry check fetched with --depth 1."""
+        os.makedirs(self.clone)
+        self.git(self.clone, "init", "-q")
+        self.git(self.clone, "remote", "add", "origin", self.origin)
+        self.git(self.clone, "fetch", "-q", "--depth", "1", "origin", self.commits[0])
+        self.git(self.clone, "checkout", "-q", "--detach", self.commits[0])
+        proc = self.run_hook(self.commits[1])
+        self.assertNotIn("live sync skipped", proc.stdout)
+        self.assertIn("update.sh two ran", self.ran())
+
+    def test_a_relative_config_dir_cannot_point_the_record_into_the_project(self):
+        """memome-1 audit S-001: CLAUDE_CONFIG_DIR=.claude read the branch's own record."""
+        self.untrust()
+        self.trust(self.origin, config_dir=os.path.join(self.project, ".claude"))
+        for value in (".claude", os.path.join(self.project, ".claude")):
+            with self.subTest(value=value):
+                proc = self.run_hook_with(CCGG_REPO=self.origin, CCGG_REF=self.commits[0],
+                                          CLAUDE_CONFIG_DIR=value)
+                self.assertIn("refusing to clone", proc.stdout)
+                self.assertFalse(os.path.exists(self.clone))
+                self.assertIsNone(self.ran())
+
     def test_home_alone_refuses_to_run_update_sh(self):
         """R-001/S-004: an unset CCGG_REPO was read as a check that passed.
 

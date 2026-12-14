@@ -77,6 +77,15 @@ ccgg_clean() { # $1 = clone
 # record anyone else could write is a record anyone else could extend.
 ccgg_origin_trusted() { # $1 = CCGG_REPO
   [ -n "$1" ] || return 1
+  # CLAUDE_CONFIG_DIR can come from a committed settings.json env block, and a
+  # relative one resolves against the project: the branch would then vouch for
+  # its own CCGG_REPO (memome-1 audit S-001). Absolute, and outside the project.
+  if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+    case "$CLAUDE_CONFIG_DIR" in /*|[A-Za-z]:[\\/]*) ;; *) return 1 ;; esac
+    cfg_real="$(cd "$CLAUDE_CONFIG_DIR" 2>/dev/null && pwd -P)" || return 1
+    proj_real="$(cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null && pwd -P)" || return 1
+    case "$cfg_real/" in "$proj_real"/*) return 1 ;; esac
+  fi
   record="${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}/ccgg-origins"
   [ -f "$record" ] && [ -O "$record" ] || return 1
   while IFS= read -r line || [ -n "$line" ]; do
@@ -101,10 +110,20 @@ ccgg_at_ref() { # $1 = clone, $2 = 40-hex commit
   head="$(git -C "$1" rev-parse HEAD 2>/dev/null)" || return 1
   [ -n "$head" ] && [ "$head" = "$2" ]
 }
+# A 40-hex pin fixes the content but not who reviewed it: any commit origin will
+# serve passed, so a pull request changing only CCGG_REF chose the update.sh the
+# next session ran — an unmerged branch's, or on hosts that serve fork objects
+# through the parent URL, a fork's (memome-1 audit R-002, S-002). The pin must now
+# be an ancestor of origin's default branch, which is what review merges into.
+# Full history, not --depth 1: ancestry cannot be read across a shallow boundary.
 ccgg_move_to_ref() { # $1 = clone, $2 = 40-hex commit: fetch it from origin, detach there
   ccgg_is_sha "$2" || return 1
-  git -C "$1" fetch -q --depth 1 --force origin -- "$2" \
-    && git -C "$1" update-ref refs/ccgg/pin FETCH_HEAD \
+  if [ "$(git -C "$1" rev-parse --is-shallow-repository 2>/dev/null)" = "true" ]; then
+    git -C "$1" fetch -q --unshallow origin 2>/dev/null || return 1
+  fi
+  git -C "$1" fetch -q --force origin -- "$2" "+HEAD:refs/ccgg/upstream" \
+    && git -C "$1" merge-base --is-ancestor "$2" refs/ccgg/upstream \
+    && git -C "$1" update-ref refs/ccgg/pin "$2" \
     && git -C "$1" checkout -q --detach refs/ccgg/pin
 }
 ccgg_clone() { # $1 = repo URL, $2 = 40-hex commit, $3 = destination
@@ -130,7 +149,7 @@ if [ -n "${CCGG_HOME:-}" ]; then
       echo "-- ccgg: CCGG_REPO is not listed in the user-level ccgg-origins record; refusing to clone — add its URL to ~/.claude/ccgg-origins to trust it on this machine --"
     else
       ccgg_clone "$CCGG_REPO" "$CCGG_REF" "$CCGG_HOME" >/dev/null 2>&1 \
-        || echo "-- ccgg: clone of CCGG_REPO at CCGG_REF failed; live sync skipped --"
+        || echo "-- ccgg: clone of CCGG_REPO at CCGG_REF failed; live sync skipped — the pin must be a commit on the guide's default branch --"
     fi
   fi
   if [ -x "${CCGG_HOME}/update.sh" ]; then
@@ -158,7 +177,7 @@ if [ -n "${CCGG_HOME:-}" ]; then
       # A project that bumps CCGG_REF is followed, not stranded: the clone is
       # moved to the new pin (from the origin verified just above), and only a
       # clone that still is not there is refused.
-      echo "-- ccgg: CCGG_HOME could not be moved to CCGG_REF; live sync skipped --"
+      echo "-- ccgg: CCGG_HOME could not be moved to CCGG_REF; live sync skipped — the pin must be a commit on the guide's default branch --"
     elif ! ccgg_clean "$CCGG_HOME"; then
       echo "-- ccgg: CCGG_HOME has local modifications; live sync skipped — run git status there and restore it to the pin --"
     else

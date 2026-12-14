@@ -57,9 +57,10 @@ Then run the **full suite**, not just the new tests: the regression the change
 caused is by definition somewhere you weren't looking. Aim for 90 percent
 coverage on changed lines — an unmeasured aspiration, not a gate: this
 repository ships no coverage runner, configuration or threshold, and nothing
-in CI measures it (finding P-003). The per-function floor above is the part
-that is enforced; treat the coverage number as a direction, and if you want it
-to bind, add the runner first and say here what measures it.
+in CI measures it (finding P-003). The per-function floor above is a review
+expectation too: nothing counts tests per function, so stage 4 checks it by
+reading the diff. Treat both as direction, and if you want either to bind, add
+the check first and say here what measures it.
 
 Never make a failing test pass by weakening it — skipping, quarantining,
 loosening an assertion, or deleting the case. A test that fails is either a
