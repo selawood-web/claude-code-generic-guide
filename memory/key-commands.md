@@ -30,3 +30,8 @@ Moved out of `PROJECT-MEMORY.md` on 2026-12-14 to keep it inside its budget.
   read its exit code from a file.
 - YouTube research: descriptions and chapters are readable from
   `ytInitialPlayerResponse.videoDetails` in the built-in browser; transcripts are not.
+- `validate.py` reads `git ls-files`: stage moved or new files before running it.
+- An empty `git merge-base` in a shallow clone is an artifact, not unrelated histories;
+  check `git rev-parse --is-shallow-repository` first.
+- Before `/dream` writes a first project memory on a branch, look for one elsewhere:
+  `git log --all --oneline -- memory/PROJECT-MEMORY.md`.
