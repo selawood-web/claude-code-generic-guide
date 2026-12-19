@@ -647,6 +647,7 @@ INSTRUCTION_GLOBS = (
     ".claude/hooks/*",
     ".claude/references/*.md",
     ".claude/skills/*.md",
+    ".claude/skills/*.ps1",
     "decisions/*.md",
     "features/*.md",
     "knowledge-base/*.md",

@@ -159,7 +159,9 @@ def main() -> int:
         if updated != original:
             stale.append(fname)
             if write:
-                open(path, "w", encoding="utf-8").write(updated)
+                # newline="\n": text mode on Windows would rewrite every line as CRLF
+                # and turn a three-line change into a whole-file diff.
+                open(path, "w", encoding="utf-8", newline="\n").write(updated)
 
     if stale:
         verb = "regenerated" if write else "STALE (run: python3 tools/catalog.py --write)"

@@ -34,7 +34,7 @@ What you get:
 | Component | What it does |
 |-----------|-------------|
 | `AGENTS.md` | Tells the AI how to behave: professional, concise, self-critical |
-| 31 Skill workflows | Step-by-step procedures for every common dev task |
+| 32 Skill workflows | Step-by-step procedures for every common dev task |
 | Memory system | Knowledge that persists and grows across every session |
 | Session protocol | A ritual that turns sessions into compounding knowledge |
 | Knowledge base | Pre-seeded engineering wisdom (patterns, principles, pitfalls) |
@@ -115,7 +115,7 @@ cp -r /path/to/this-repo/.claude/ /path/to/your-project/.claude/
 ```
 
 This installs:
-- All 31 skill workflows
+- All 32 skill workflows
 - `settings.json`, which registers the session lifecycle hooks
 - The hook scripts themselves (they reference only `$HOME`, so they are portable)
 
@@ -160,7 +160,7 @@ Start a new AI session in your project directory and ask:
 what skills are available?
 ```
 
-You should see the 31 installed skills listed (typing `/` also filters through everything invocable). Then:
+You should see the 32 installed skills listed (typing `/` also filters through everything invocable). Then:
 
 ```
 what do you remember?
@@ -849,6 +849,26 @@ why 2
 ```
 /unfreeze
 ```
+
+---
+
+### `/windows-checkup` — Diagnose a Slow Windows PC
+
+**Use when:** A Windows machine got slow and you want the cause measured, not guessed — especially "slow since I added or installed X".
+
+**What it does:**
+1. Takes the symptom, the onset date and what changed, and turns the change into a focus (a drive letter, a time window)
+2. Runs a read-only probe: hardware, what each drive letter really is, disk health, a live load sample, the error history, what was installed, background work and startup items
+3. Confirms each suspect with a second, independent measurement and lines it up against the onset date
+4. Reports cause, evidence, what was ruled out, what could not be checked, and proposed fixes — none applied without your yes
+
+**Examples:**
+```
+/windows-checkup drive G
+/windows-checkup slow since last week's update
+```
+
+**Note:** Windows only. An elevated session adds SMART counters and BitLocker state; without one the report says those were not checked.
 
 ---
 

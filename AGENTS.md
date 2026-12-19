@@ -122,6 +122,7 @@ listed below — the three questions and the verdict live there, with the proced
 | `/standup` | Session summary / daily report |
 | `/testing` | Test suite generation (unit/integration/E2E) |
 | `/unfreeze` | Lift this session's directory freeze |
+| `/windows-checkup` | Measured performance diagnosis of a Windows PC |
 | `/wire` | "Roll CCGG into another repo: install, live-sync config, validated PR" |
 <!-- ccgg:skills:end -->
 

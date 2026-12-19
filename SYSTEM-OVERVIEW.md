@@ -35,7 +35,7 @@ start from than this one had.
 
 ```mermaid
 flowchart LR
-    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>31 skills, quality gate</i>"]
+    A["Session starts<br/><i>rules + memory load</i>"] --> B["Work<br/><i>32 skills, quality gate</i>"]
     B --> C["Save knowledge<br/><i>learn · flush</i>"]
     C --> D["Session ends<br/><i>hook leaves a marker</i>"]
     D -. "the next session starts<br/>already knowing what this one learned" .-> A
@@ -90,7 +90,7 @@ through a pull request that the owner merges**. The AI proposes; the human decid
 
 ---
 
-## The workers: 31 skills
+## The workers: 32 skills
 
 A skill is a written procedure the AI follows instead of improvising — like a
 checklist an experienced engineer would use. Each triggers when you type its command
@@ -120,6 +120,7 @@ one line of explanation.
 | `/refactor` | Improve code without changing behavior | Tests first as a safety net, then small verified steps |
 | `/freeze` | Keep one task inside one folder | The owner names a directory; for the rest of the session the freeze guard refuses file edits outside it, and `/freeze` alone reports what is frozen |
 | `/unfreeze` | Lift the freeze | Makes the whole project editable again; a new session always starts unfrozen |
+| `/windows-checkup` | Find why a Windows PC got slow | Runs a read-only probe — hardware, what each drive letter really is, live load, error history, recent installs — confirms each suspect with a second measurement, and reports the cause before any fix |
 
 ### Ship — getting work reviewed and released
 
@@ -225,7 +226,7 @@ twice by a human becomes a check run forever by the machine**.
 |------|----------------|
 | **You (the owner)** | Decide. Every change reaches the main branch only through a pull request you merge. Judgment calls — what to delete, what to rewrite — are always yours |
 | **The AI** | Works by the charter: thinks before acting, verifies before claiming, asks all its questions at once as coded pick-lists, explains in plain-words cards, escalates instead of proceeding on anything destructive |
-| **The 31 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
+| **The 32 skills** | Written procedures for repeatable work — each checked for fit before it is trusted |
 | **The 7 hooks** | Run automatically at session start, before compaction, at session end, on every prompt (the context guard), as each reply ends (the flush guard), whenever a skill runs (the usage log), and before every file edit while a folder is frozen (the freeze guard) — the part of the system that needs no one to remember it |
 | **The validator + CI** | Check every proposed change against every check in `tools/validate.py` and block anything broken from reaching the main branch |
 | **The knowledge base** | The permanent lessons — including the lessons learned while building this very system |
