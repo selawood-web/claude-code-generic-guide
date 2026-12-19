@@ -58,9 +58,8 @@ files beside this one; read the one a task touches.
 - **This branch, `claude/funny-faraday-p7r4jo`, forked before #130 and has not been
   rebased.** It carries F004 directory freeze (`building`; guard in `9f4a6f5`) and the
   CABICAD prototype. See Known Issues for what blocks its merge.
-- **Uncommitted here since 2026-12-09:** the `windows-checkup` skill, its six catalogue
-  edits, and the `catalog.py` LF fix. Only `test_catalog.py` and `validate.py` were run on
-  them.
+- The `windows-checkup` skill (skill 32 here) is committed on this branch, and the instruction
+  scan now covers a skill's `.ps1` companions.
 - **Rollout:** seven selawood-web projects are pinned to `dc48fd5`. `b82ecdc` refuses a pin
   off master, so CabiCAD (`a2524ff`) stays paused until Desk ticket CAB-3163 lands.
 - **Features on master:** F001 shipped; F002 waits on a paid audit run (about 10 USD, the
@@ -82,8 +81,9 @@ files beside this one; read the one a task touches.
 - The private repo `ShaharSelaCabiCAD/CCGG` has never been examined.
 - The 2026-12-14 flow-engine session was flushed into this repo by mistake; its log is
   archived on the other branch, unpromoted.
-- [VERIFY: may have changed since 2026-09-29] The local Windows suite had ~20 failures that
-  also failed on master; it ran green after #143 and #148.
+- The full suite on this branch, Windows, 2026-12-19: 1,079 pass, 2 fail. Both are the
+  `os.getuid` flush-guard test that master fixed in #145 (supersedes: "~20 failures that also
+  failed on master"; changed because it was measured).
 
 ## Key Commands
 
@@ -102,8 +102,8 @@ lessons behind the `windows-checkup` skill: [`windows-diagnosis.md`](windows-dia
 - Text meant for another session is pasted in full, in one box.
 - The owner sometimes types English with a Hebrew keyboard layout; decode by key position.
 - On the owner's machine: observe only, unless a specific fix is approved by code.
-- [VERIFY: owner instruction recorded in two 2026-11-17 logs only] The client company named
-  in the original installer-app PRD is never mentioned in further work.
+- The client company named in the original installer-app PRD is never mentioned in further
+  work (owner instruction 2026-11-17, confirmed 2026-12-19).
 
 ### Calibration
 
