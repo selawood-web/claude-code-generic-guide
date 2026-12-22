@@ -30,3 +30,4 @@ skills get their own `features/` folder created by `/feature` on first use.
 | [F004](F004-bonanza.md) | Bonanza — finding the money idea | building | repository owner | unscheduled |
 | [F005](F005-gbb-measured-stranger-tests.md) | GBB measured stranger tests | ready | repository owner | unscheduled |
 | [F006](F006-ccgg-outcome-benchmark.md) | CCGG outcome benchmark | draft | repository owner | unscheduled |
+| [F007](F007-one-brain.md) | One brain across projects | ready | repository owner | unscheduled |
