@@ -19,6 +19,10 @@ Then capture a baseline of the current state. The loop below restores it, so a
 gate without a baseline has no failure path. In git that is a clean tree, a
 known commit, or a stash — whatever lets me get back to *exactly* here.
 
+The specific mistakes that have already cost time — in commands, git, checks and
+evidence — are in [`field-traps.md`](field-traps.md). Read it here, alongside this
+file.
+
 ---
 
 ## The four stages

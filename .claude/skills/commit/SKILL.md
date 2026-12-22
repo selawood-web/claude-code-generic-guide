@@ -18,10 +18,10 @@ purpose: Conventional commits with staged diff review
    ```
    Success: You understand what changed and why.
 
-2. **Stage files** (if nothing staged yet)
-   - Ask: "Stage all changes, or specific files?"
-   - If all: `git add -A`
-   - If specific: `git add <files>`
+2. **Stage files** (if nothing staged yet) — by name: `git add -- <files>`, built from
+   the status in step 1. Never the whole tree; the reason is *Stage by name* in
+   [`field-traps.md`](../../references/field-traps.md). A file you did not change in this
+   session stays unstaged unless the owner names it.
 
 3. **Determine commit type and scope** — the types, subject rules and body rule are
    AGENTS.md's *Commit conventions*, in one place; pick from there.

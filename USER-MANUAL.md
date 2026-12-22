@@ -1118,6 +1118,7 @@ description; the operating agreement is `WORKING-CHARTER.md`.
 | `.claude/skills/learn/extraction-rules.md` | What to capture to memory, what to skip, entry format |
 | `.claude/references/charter-core.md` | The charter's core, imported by `WORKING-CHARTER.md` — always loaded, synced by `update.sh`, never edited in a project |
 | `.claude/references/code-gate.md` | The code gate in full: what each stage runs, the failure loop, scaling |
+| `.claude/references/field-traps.md` | Specific mistakes already paid for — commands, git, checks, evidence — read with the gate |
 
 Each is referenced from the file that uses it — a `SKILL.md`, or the charter
 for `.claude/references/` — and travels with it when you copy `.claude/` into a
