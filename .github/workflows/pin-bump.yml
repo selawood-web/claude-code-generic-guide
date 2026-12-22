@@ -1,0 +1,70 @@
+name: pin-bump
+
+# After each merge to the default branch, open or update one pull request in
+# every wired project whose guide pin is behind (feature F007). The pin stays a
+# 40-hex commit that the project's owner merges; nothing here merges anything.
+#
+# Needs two secrets in an environment named pin-bump, and does nothing without
+# them:
+#   CCGG_WIRED_REPOS — owner/name list of the wired projects. A secret, not a
+#                      variable: this repository is public, Actions prints a
+#                      step's env block in its log, and only secrets are masked.
+#   CCGG_PIN_TOKEN   — may read contents and open pull requests in those projects
+#
+# The environment must be limited to the default branch. A manual run started
+# from any other branch uses that branch's copy of this file, so nothing written
+# here can protect the token; the environment's branch rule is what does.
+#
+# Never runs for a pull request: the token would then share a runner with
+# unreviewed code.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Open or update pull requests (off = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pin-bump
+  # A run is never cancelled part-way: half the projects would be left unbumped.
+  cancel-in-progress: false
+
+jobs:
+  pins:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: pin-bump
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      # The tool is taken from the exact commit that triggered the run, which on
+      # this trigger is a commit already on the default branch, and run from
+      # outside the workspace.
+      - name: Take the tool from the merged commit
+        run: git show "${GITHUB_SHA}:.github/scripts/pin_bump.py" > "${RUNNER_TEMP}/pin_bump.py"
+      - name: Move pins
+        env:
+          CCGG_PIN_TOKEN: ${{ secrets.CCGG_PIN_TOKEN }}
+          CCGG_WIRED_REPOS: ${{ secrets.CCGG_WIRED_REPOS }}
+          APPLY: ${{ github.event_name == 'push' || inputs.apply }}
+          GUIDE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          if [ -z "${CCGG_PIN_TOKEN}" ] || [ -z "${CCGG_WIRED_REPOS}" ]; then
+            echo "::notice::The pin-bump environment has no token or no project list — no project was checked."
+            exit 0
+          fi
+          PIN_TOOL="${RUNNER_TEMP}/pin_bump.py"
+          if [ "${APPLY}" = "true" ]; then
+            python "${PIN_TOOL}" --guide-repo "${GUIDE_URL}" --ref "${GITHUB_SHA}" --apply
+          else
+            python "${PIN_TOOL}" --guide-repo "${GUIDE_URL}" --ref "${GITHUB_SHA}"
+          fi

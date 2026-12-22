@@ -1,7 +1,7 @@
 ---
 id: F007
 title: One brain across projects
-status: ready
+status: building
 owner: repository owner
 target: unscheduled
 ---
@@ -98,11 +98,12 @@ Today the owner closes the gap by remembering to sync, or by correcting the agen
 
 ## Open questions
 - Which token lets the guide's workflow open pull requests in the other repositories, and
-  with what minimum permissions? — owner: repository owner, blocks: no
+  with what minimum permissions? Proposed: a fine-grained token limited to the wired
+  repositories, with Contents and Pull requests set to read and write and nothing else.
+  The owner creates it; the first real run waits for it. — owner: repository owner,
+  blocks: no
 - Is the shared store the existing `field-traps.md` extended, or a second file for lessons
   that are not traps? — owner: repository owner, blocks: no
-- Does a project two or more guide versions behind get one pull request to the newest
-  commit, or one per step? — owner: repository owner, blocks: no
 - Which of the user-folder mechanisms move into the guide first? — owner: repository
   owner, blocks: no
 
@@ -115,3 +116,25 @@ Today the owner closes the gap by remembering to sync, or by correcting the agen
 - 2026-12-22 — Owner chose where the pin job runs: a GitHub Action in the guide after each
   merge, over a manual command or a daily cloud task — [in]
 - 2026-12-22 — A dashboard page listing every project's pin age — [open]
+- 2026-12-23 — Pin job built: `.github/scripts/pin_bump.py` and
+  `.github/workflows/pin-bump.yml`. It does nothing until an environment named `pin-bump`
+  holds both the project list and the token — [in]
+- 2026-12-23 — The project list is a secret, not a file or a variable: this repository is
+  public, the wired projects are private, and a run's log prints variables unmasked. The
+  run report numbers projects instead of naming them for the same reason — [in]
+- 2026-12-23 — Both secrets live in an environment limited to the default branch, because
+  a manual run from another branch uses that branch's copy of the workflow — [in]
+- 2026-12-23 — A run for a commit that a later merge has overtaken does nothing, so
+  re-running an old job cannot move a pull request backwards — [in]
+- 2026-12-23 — A rejected token or a rate limit fails the run instead of reading as
+  "skipped", so a dead job is not green — [in]
+- 2026-12-23 — The tool sits outside `tools/`, so the audit verifier's guard refuses to
+  run it: a script that can write to other repositories is not part of the gate — [in]
+- 2026-12-23 — A project several versions behind gets one pull request to the newest
+  commit, and a later guide merge updates that same pull request instead of opening a
+  second — [in] closes the open question.
+- 2026-12-23 — The pin moves only forward: a pin that is ahead of the target, diverged
+  from it, or not a commit is left for a person — [in]
+- 2026-12-23 — Moving the pin is not always the whole catch-up: earlier catch-ups also
+  needed hand edits in the project (charter section, local guard list). The pull request
+  does not make those — [open]
