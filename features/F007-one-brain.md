@@ -1,7 +1,7 @@
 ---
 id: F007
 title: One brain across projects
-status: draft
+status: ready
 owner: repository owner
 target: unscheduled
 ---
@@ -77,6 +77,10 @@ Today the owner closes the gap by remembering to sync, or by correcting the agen
   pin in a fresh session of that project, shown by its output.
 
 ## Dependencies and risks
+- The pin job is a GitHub Action in the guide that runs after each merge to the default
+  branch. It needs a credential that can open pull requests in the wired repositories,
+  held as a repository secret and never in a file. Risk: a token wider than it needs to
+  be. Early signal: its permission list, reviewed before the first run.
 - The session-start sync guard (`.claude/hooks/session-start.sh`) and `update.sh`. Risk: a
   pin pull request that the guard then refuses. Early signal: the last acceptance
   criterion, run on one project before the rest.
@@ -93,8 +97,8 @@ Today the owner closes the gap by remembering to sync, or by correcting the agen
   lesson names the projects it was seen in, and one project is not enough.
 
 ## Open questions
-- Where does the pin job run — a scheduled cloud task, a GitHub Action in the guide, or a
-  command the owner runs? — owner: repository owner, blocks: yes
+- Which token lets the guide's workflow open pull requests in the other repositories, and
+  with what minimum permissions? — owner: repository owner, blocks: no
 - Is the shared store the existing `field-traps.md` extended, or a second file for lessons
   that are not traps? — owner: repository owner, blocks: no
 - Does a project two or more guide versions behind get one pull request to the newest
@@ -108,4 +112,6 @@ Today the owner closes the gap by remembering to sync, or by correcting the agen
 - 2026-12-22 — First sketch said projects "follow master automatically"; reading the sync
   guard showed that a moving pin is refused by design, so the feature moves the pin by
   pull request instead — [in] recorded under Non-goals.
+- 2026-12-22 — Owner chose where the pin job runs: a GitHub Action in the guide after each
+  merge, over a manual command or a daily cloud task — [in]
 - 2026-12-22 — A dashboard page listing every project's pin age — [open]
