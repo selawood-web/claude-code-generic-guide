@@ -15,7 +15,8 @@ one line which one failed. Never skip silently, and never post half of something
 1. **The charter names this tracker as a review channel.** Read *Standing Constraints* in
    the project's own `WORKING-CHARTER.md` — not a sibling project's, and not the guide's.
    A carve-out that has been written but not merged does not count: check the branch you
-   are on.
+   are on. The charter core names none, so with no project carve-out this fails and the
+   view is handed over paste-ready — the normal case.
 2. **`features/tracker.json` exists** and names where the item goes and who to notify.
 3. **The tracker's tools are actually bound in this session.** Look at the tools you have;
    do not infer them from configuration. A connector that is configured but unauthorised
@@ -33,14 +34,14 @@ holds the authorisation, and the charter forbids a credential in the repository.
 
 ```json
 {
-  "tracker": "linear",
+  "tracker": "<tracker name>",
   "target": {
-    "team": "CabiCAD",
-    "project": "CabiCAD Projects Board",
-    "url": "https://linear.app/<workspace>/project/<slug>/overview"
+    "team": "<team>",
+    "project": "<project>",
+    "url": "https://<tracker host>/<workspace>/project/<slug>"
   },
   "notify": [
-    { "name": "Idan Gorali", "handle": "idan", "as": "reviewer" }
+    { "name": "<reviewer name>", "handle": "<handle>", "as": "reviewer" }
   ],
   "view": "project-overview",
   "post_when_status": ["draft", "ready"]
@@ -58,7 +59,8 @@ holds the authorisation, and the charter forbids a credential in the repository.
 ## Posting
 
 1. **Render** the named view from `tracker-views.md`. Unchanged: posting is not a licence
-   to write different content.
+   to write different content. The owner's go on that text, which the charter
+   requires, comes before step 3.
 2. **Search before creating**, matching on the definition's `id`. An id that already has an
    item is an update, never a second item. Duplicates in a tracker are worse than staleness.
 3. **Create or update** the item.
