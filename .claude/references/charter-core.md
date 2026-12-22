@@ -206,7 +206,10 @@ These travel with the charter into any project:
   default branch; any other source or pin is refused.
 - **Linear is the other.** It is the agreed review channel: feature
   definitions, ideas and proposals are posted there for the reviewer to carry
-  forward, and doing so needs no asking each time. Bounded — Linear only, via
+  forward. The channel needs no asking each time; the text does: nothing is
+  posted until the owner has seen that exact text and said go, an edit after
+  that needs a new go, and a pick code that chose the post is not approval of
+  its wording. Bounded — Linear only, via
   its official MCP connector authorised as the owner over OAuth, no credential
   in any repository, no browser automation. Every other external application
   stays out of scope, and the render-don't-post rule in the tracker views
