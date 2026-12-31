@@ -124,6 +124,7 @@ listed below — the three questions and the verdict live there, with the proced
 | `/testing` | Test suite generation (unit/integration/E2E) |
 | `/unslop` | Strip AI writing patterns from prose, keeping every fact |
 | `/wire` | "Roll CCGG into another repo: install, live-sync config, validated PR" |
+| `/writing-guide` | Hebrew and English writing rules |
 <!-- ccgg:skills:end -->
 
 Ask "what skills are available?" to list the catalog (`/context` shows what loaded).
