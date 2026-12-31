@@ -79,6 +79,7 @@ import shutil
 import subprocess
 import tokenize
 import sys
+from urllib.parse import unquote
 
 ROOT = subprocess.check_output(
     ["git", "rev-parse", "--show-toplevel"], text=True, encoding="utf-8"
@@ -274,7 +275,9 @@ def check_markdown() -> None:
             file_part, _, anchor = target.partition("#")
             if not file_part:
                 continue
-            dest = os.path.normpath(os.path.join(os.path.dirname(path), file_part))
+            # A link target is a URL: "my%20notes.md" names the file "my notes.md".
+            # Split at "#" first, so an encoded one (%23) stays part of the name.
+            dest = os.path.normpath(os.path.join(os.path.dirname(path), unquote(file_part)))
             if not os.path.exists(os.path.join(ROOT, dest)):
                 fail(f"{path}: broken link -> {target}")
             elif anchor and dest.endswith(".md") and anchor not in heading_slugs(dest):
@@ -784,7 +787,7 @@ def link_leaves_install_set(link: str, from_dir: str = "") -> bool:
     """
     if link.startswith(("http://", "https://", "mailto:", "#")):
         return False
-    file_part = link.partition("#")[0]
+    file_part = unquote(link.partition("#")[0])  # decoded as check_markdown resolves it
     if not file_part:
         return False  # a bare anchor stays inside its own file
     if file_part.startswith("./"):

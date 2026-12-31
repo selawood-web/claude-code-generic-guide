@@ -134,6 +134,12 @@ class LinkInstallSetTests(unittest.TestCase):
         self.assertFalse(link_leaves_install_set("../decide/research-cache.md", ".claude/skills/gbb"))
         self.assertTrue(link_leaves_install_set("../../../docs/x.md", ".claude/skills/gbb"))
 
+    # an encoded ".." climbs exactly as far as a plain one, and the broken-link
+    # check resolves it, so this one has to see it leave .claude/ as well
+    def test_encoded_climb_out_is_flagged(self):
+        self.assertTrue(link_leaves_install_set("%2E%2E/%2E%2E/%2E%2E/docs/x.md", ".claude/skills/gbb"))
+        self.assertFalse(link_leaves_install_set("my%20notes.md", ".claude/skills/gbb"))
+
     # edge: a prefix that only looks installed must not slip through
     def test_lookalike_prefix_flagged(self):
         self.assertTrue(link_leaves_install_set(".claudex/notes.md"))
@@ -198,6 +204,72 @@ class LinkInstallSetFromDirTests(unittest.TestCase):
                         "references carry links too")
         self.assertGreater(len(scanned), len(validate.ALWAYS_LOADED),
                            "the check must reach past the three always-loaded files")
+
+
+class MarkdownLinkTests(unittest.TestCase):
+    """A link target is a URL, so a space in a file name is written %20.
+
+    The check looked for a file literally named `my%20notes.md` and called five
+    working links broken in an installed project (CabiCAD, 2026-12-31).
+    """
+
+    def _check(self, link, files=()):
+        """Findings for one page holding `link`, in a repository holding `files`."""
+        with tempfile.TemporaryDirectory() as tmp:
+            pages = dict(files, **{"docs/page.md": f"See [the notes]({link}).\n"})
+            for name, text in pages.items():
+                path = os.path.join(tmp, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            subprocess.run(["git", "init", "-q", tmp], check=True)
+            old_root, validate.ROOT = validate.ROOT, tmp
+            del validate.findings[:]
+            try:
+                validate.check_markdown()
+                return list(validate.findings)
+            finally:
+                validate.ROOT = old_root
+                del validate.findings[:]
+
+    NOTES = {"docs/my notes.md": "# First part\n"}
+
+    # happy path — the false alarm this class exists for
+    def test_an_encoded_space_finds_the_file(self):
+        self.assertEqual(self._check("my%20notes.md", self.NOTES), [])
+
+    # failure mode — decoding must not turn the check off
+    def test_an_encoded_link_to_a_missing_file_is_still_broken(self):
+        self.assertEqual(self._check("my%20other.md", self.NOTES),
+                         ["docs/page.md: broken link -> my%20other.md"])
+
+    # the anchor is still looked up, in the file the decoded name points at
+    def test_an_anchor_behind_an_encoded_name_is_still_checked(self):
+        self.assertEqual(self._check("my%20notes.md#first-part", self.NOTES), [])
+        self.assertEqual(self._check("my%20notes.md#second-part", self.NOTES),
+                         ["docs/page.md: missing anchor -> my%20notes.md#second-part"])
+
+    # edge: an encoded # belongs to the file name, it does not start an anchor
+    def test_an_encoded_hash_is_part_of_the_name(self):
+        self.assertEqual(self._check("part%20%231.txt", {"docs/part #1.txt": "x\n"}), [])
+
+    # edge: a non-ASCII name, encoded the way a browser or GitHub copies it
+    def test_an_encoded_hebrew_name_finds_the_file(self):
+        self.assertEqual(self._check("%D7%A9%D7%9C%D7%95%D7%9D.txt", {"docs/שלום.txt": "x\n"}), [])
+
+    # edge: boundary — a % that encodes nothing is an ordinary character
+    def test_a_percent_sign_that_encodes_nothing_is_left_alone(self):
+        self.assertEqual(self._check("100%.txt", {"docs/100%.txt": "x\n"}), [])
+        self.assertEqual(self._check("a%zzb.md"), ["docs/page.md: broken link -> a%zzb.md"])
+
+    # edge: empty input — no target, or only an anchor, names no file
+    def test_a_link_without_a_file_is_skipped(self):
+        self.assertEqual(self._check(""), [])
+        self.assertEqual(self._check("#here"), [])
+
+    def test_a_plain_link_works_as_before(self):
+        self.assertEqual(self._check("plain.md", {"docs/plain.md": "# Plain\n"}), [])
+        self.assertEqual(self._check("gone.md"), ["docs/page.md: broken link -> gone.md"])
 
 
 class SlugifyTests(unittest.TestCase):
