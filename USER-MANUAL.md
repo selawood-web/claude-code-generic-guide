@@ -34,7 +34,7 @@ What you get:
 | Component | What it does |
 |-----------|-------------|
 | `AGENTS.md` | Tells the AI how to behave: professional, concise, self-critical |
-| 31 Skill workflows | Step-by-step procedures for every common dev task |
+| 32 Skill workflows | Step-by-step procedures for every common dev task |
 | Memory system | Knowledge that persists and grows across every session |
 | Session protocol | A ritual that turns sessions into compounding knowledge |
 | Knowledge base | Pre-seeded engineering wisdom (patterns, principles, pitfalls) |
@@ -115,7 +115,7 @@ cp -r /path/to/this-repo/.claude/ /path/to/your-project/.claude/
 ```
 
 This installs:
-- All 31 skill workflows
+- All 32 skill workflows
 - `settings.json`, which registers the session lifecycle hooks
 - The hook scripts themselves (they reference only `$HOME`, so they are portable)
 
@@ -160,7 +160,7 @@ Start a new AI session in your project directory and ask:
 what skills are available?
 ```
 
-You should see the 31 installed skills listed (typing `/` also filters through everything invocable). Then:
+You should see the 32 installed skills listed (typing `/` also filters through everything invocable). Then:
 
 ```
 what do you remember?
@@ -861,6 +861,27 @@ why 2
 ```
 
 **Note:** It runs only when you type it — the model never rewrites your words unasked. Text that is already plain comes back with "nothing to cut".
+
+### `/writing-guide` — Documents in Hebrew and English
+
+**Use when:** You need a document that someone else will read and act on: a specification, a business plan, a proposal, a report, a procedure, a ticket or an email. It also loads by itself for any Hebrew text.
+
+**What it does:**
+1. Opens the rules that fit the text: structure and templates for a document, the Hebrew or the English file for the language, and the glossary for the terms
+2. Asks for what is missing before it writes: the reader, what they must decide or do, what they already know, and the main message
+3. Writes each language from the facts, so the Hebrew is not a translation of the English
+4. Checks the draft against the yes-or-no checklist at the end of the skill, and corrects every "no"
+5. Names what is still open in its message to you, never in the document itself
+
+**Examples:**
+```
+/writing-guide proposal for a new customer portal, for the finance manager
+/writing-guide rewrite docs/spec.md
+תכתוב אפיון למסך ההזמנות
+```
+
+**Note:** The glossary covers software specifications, production, business, and kitchens and cabinets, so skip the parts that are not your field. The skill does not cover contracts, advertising, code or commit messages. `/unslop` cleans a text that already exists; this one sets the rules before the first sentence. The files are generated from the owner's guide, so a correction goes to the owner and not into the copy.
+
 ## 7. Memory System
 
 Memory is the most powerful feature of this infrastructure. It is what makes sessions accumulate knowledge instead of resetting.
@@ -1208,6 +1229,7 @@ Details for each command are in [section 6](#6-skills-reference).
 | `/momentum <task>` | A task will take several turns and must not stall | low overhead |
 | `/eli10 [item]` | A reply, a list, or your steps need plain words, one at a time | low overhead |
 | `/unslop [file]` | A doc or reply reads like AI wrote it | low |
+| `/writing-guide [text]` | Writing a document, a ticket or an email for someone else, in Hebrew or English | low |
 
 **Review** — scope every review to what changed; a whole-repo pass is the expensive exception
 
